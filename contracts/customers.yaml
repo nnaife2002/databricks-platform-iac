@@ -1,0 +1,42 @@
+# Data contract for the customers table (gold layer).
+#
+# A contract is the agreement between the team that produces a table and
+# the teams that consume it. CI enforces it: a change that breaks the
+# contract fails the build (see scripts/check_contracts.py). Additive
+# changes (a new nullable column) are allowed but reported as warnings.
+#
+# Types use the canonical names in observability/checks.py:
+# bigint, int, smallint, tinyint, double, float, boolean, string,
+# binary, date, timestamp, decimal(p,s).
+
+table: customers
+owner: data-platform
+description: Conformed customer master data, one row per customer.
+primary_key:
+  - customer_id
+
+freshness:
+  timestamp_column: updated_at
+  max_age_hours: 24
+
+volume:
+  min_rows: 1
+  max_rows: 1000000
+
+columns:
+  - name: customer_id
+    type: bigint
+    nullable: false
+    description: Surrogate key, stable across source systems.
+  - name: email
+    type: string
+    nullable: false
+    description: Customer contact email, lowercased at ingestion.
+  - name: country_code
+    type: string
+    nullable: true
+    description: ISO 3166-1 alpha-2 country code, e.g. GB.
+  - name: updated_at
+    type: timestamp
+    nullable: false
+    description: Last time the source record changed, in UTC.

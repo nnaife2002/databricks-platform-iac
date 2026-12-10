@@ -1,0 +1,35 @@
+# Data contract for the orders table (gold layer).
+#
+# See contracts/customers.yaml for the rules CI enforces.
+
+table: orders
+owner: data-platform
+description: Conformed orders, one row per order line.
+primary_key:
+  - order_id
+
+freshness:
+  timestamp_column: updated_at
+  max_age_hours: 24
+
+volume:
+  min_rows: 1
+  max_rows: 10000000
+
+columns:
+  - name: order_id
+    type: bigint
+    nullable: false
+    description: Surrogate key for the order.
+  - name: customer_id
+    type: bigint
+    nullable: false
+    description: Foreign key to customers.customer_id.
+  - name: amount_gbp
+    type: double
+    nullable: false
+    description: Order line total in GBP, excluding tax.
+  - name: updated_at
+    type: timestamp
+    nullable: false
+    description: Last time the source record changed, in UTC.
