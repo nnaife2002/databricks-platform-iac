@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  terraform:
+    name: Terraform fmt / validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+      - name: Check formatting
+        run: terraform fmt -check -diff -recursive
+      # -backend=false: validate the configuration without state or a
+      # workspace. This job never runs `terraform apply`.
+      - name: Initialise providers (no backend)
+        run: terraform init -backend=false
+      - name: Validate configuration
+        run: terraform validate
+
+  python:
+    name: Tests, observability and contract checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: pytest -q
+      - name: Build sample Delta tables
+        run: python scripts/make_sample_delta.py
+      - name: Run observability checks
+        run: |
+          python scripts/run_checks.py --table examples/sample_delta/customers --contract contracts/customers.yaml
+          python scripts/run_checks.py --table examples/sample_delta/orders --contract contracts/orders.yaml
+      - name: Enforce data contracts
+        run: |
+          python scripts/check_contracts.py --table examples/sample_delta/customers --contract contracts/customers.yaml
+          python scripts/check_contracts.py --table examples/sample_delta/orders --contract contracts/orders.yaml
