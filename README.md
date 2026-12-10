@@ -117,7 +117,7 @@ python scripts/run_checks.py --table examples/sample_delta/orders --contract con
 python scripts/check_contracts.py --table examples/sample_delta/customers --contract contracts/customers.yaml
 
 # Run the test suite
-pytest -q
+python -m pytest -q
 ```
 
 Expected output: all checks `PASS`, both contracts satisfied, 16 tests passing.
