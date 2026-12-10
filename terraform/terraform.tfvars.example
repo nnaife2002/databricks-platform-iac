@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars and fill in your own values.
+# Never commit terraform.tfvars — it can contain your workspace URL.
+# Authentication is via environment variables, not this file:
+#   DATABRICKS_HOST  - workspace URL
+#   DATABRICKS_TOKEN - personal access token (or use a service principal)
+
+environment  = "dev"
+catalog_name = "platform"
+owner        = "data-platform"
+
+# workspace_host = "https://adb-1234567890123456.7.azuredatabricks.net"
