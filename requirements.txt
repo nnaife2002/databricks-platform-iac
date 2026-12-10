@@ -1,0 +1,8 @@
+# Runtime dependencies (pinned). Python 3.12.
+deltalake==1.0.0
+pyarrow==18.1.0
+pyyaml==6.0.2
+pandas==2.2.3
+
+# Test dependency (pinned).
+pytest==8.3.4
